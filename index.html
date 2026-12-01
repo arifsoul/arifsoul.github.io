@@ -322,7 +322,7 @@
                         <span class="hero-link" style="border-bottom-color: transparent; cursor: default" data-lang-id="Jakarta, Indonesia" data-lang-en="Jakarta, Indonesia">Jakarta, Indonesia</span>
                     </div>
                     <div class="mt-10">
-                        <a id="cv-download-btn" href="assets/cv/Ahmad_Arif_Sultoni_CV.pdf" download="Ahmad_Arif_Sultoni_CV.pdf" class="btn btn-solid">
+                        <a id="cv-download-btn" href="https://docs.google.com/document/d/1FyrNFW9NpB8nuosHy6Xuahm0POA-4eZ1q1wHS2OIbY4/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="btn btn-solid">
                             <span data-lang-id="Unduh CV ↓" data-lang-en="Download CV ↓">Unduh CV ↓</span>
                         </a>
                     </div>
@@ -976,6 +976,10 @@
                 });
                 document.getElementById('lang-id').classList.toggle('active', lang === 'id');
                 document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+                const cvBtn = document.getElementById('cv-download-btn');
+                if (cvBtn) cvBtn.href = lang === 'id'
+                    ? 'https://docs.google.com/document/d/1FyrNFW9NpB8nuosHy6Xuahm0POA-4eZ1q1wHS2OIbY4/edit?usp=sharing'
+                    : 'https://docs.google.com/document/d/1G6-N8BoGz9nm1HGVvMsZayP8UbX0wJUm5i2JlZTbpx4/edit?usp=sharing';
                 calculateAge();
                 calculateExperience();
             }
