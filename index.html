@@ -203,6 +203,7 @@
             display: inline-flex; align-items: center; gap: 0.5rem;
             padding: 0.7rem 1.4rem; text-decoration: none;
             border: 1px solid var(--fg); color: var(--fg);
+            background: transparent; cursor: pointer;
             transition: all 0.2s;
         }
         .btn:hover { background: var(--fg); color: var(--bg); }
@@ -321,10 +322,12 @@
                         <a class="hero-link" href="https://github.com/arifsoul" target="_blank" rel="noopener">github.com/arifsoul</a>
                         <span class="hero-link" style="border-bottom-color: transparent; cursor: default" data-lang-id="Jakarta, Indonesia" data-lang-en="Jakarta, Indonesia">Jakarta, Indonesia</span>
                     </div>
-                    <div class="mt-10">
+                    <div class="mt-10 flex flex-wrap gap-3">
                         <a id="cv-download-btn" href="https://docs.google.com/document/d/1FyrNFW9NpB8nuosHy6Xuahm0POA-4eZ1q1wHS2OIbY4/edit?usp=sharing" target="_blank" rel="noopener noreferrer" class="btn btn-solid">
                             <span data-lang-id="Unduh CV ↓" data-lang-en="Download CV ↓">Unduh CV ↓</span>
                         </a>
+                        <button id="dl-cert-btn" class="btn" data-lang-id="Sertifikat ↓" data-lang-en="Certificates ↓">Sertifikat ↓</button>
+                        <button id="dl-portfolio-btn" class="btn" data-lang-id="Portfolio Proyek ↓" data-lang-en="Portfolio Projects ↓">Portfolio Proyek ↓</button>
                     </div>
                 </div>
                 <div class="hero-frame relative w-full max-w-[16rem] aspect-[446/559] mx-auto lg:mx-0 overflow-hidden">
@@ -862,6 +865,24 @@
         </div>
     </div>
 
+    <!-- Print Preview Modal -->
+    <div id="print-modal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4" style="background: rgba(0,0,0,0.92)">
+        <div class="w-full max-w-5xl max-h-[92vh] flex flex-col border" style="background: var(--bg); border-color: var(--line-strong)">
+            <div class="p-4 flex justify-between items-center border-b" style="border-color: var(--line)">
+                <h3 id="print-modal-title" class="font-bold"></h3>
+                <button id="print-modal-close" class="text-2xl leading-none" style="color: var(--muted)">&times;</button>
+            </div>
+            <div id="print-preview-scroll" class="flex-1 overflow-auto p-4" style="background: #1a1a1a">
+                <div id="print-loading" class="hidden text-center py-24 mono text-sm" style="color: var(--muted)">Building preview…</div>
+                <div id="print-preview-wrap" class="hidden" style="margin: 0 auto; overflow: hidden; position: relative;"></div>
+            </div>
+            <div class="p-4 border-t flex flex-wrap gap-3 justify-end" style="border-color: var(--line)">
+                <button id="print-doc-btn" class="btn">Print / Save as PDF</button>
+                <button id="download-html-btn" class="btn btn-solid">Download HTML</button>
+            </div>
+        </div>
+    </div>
+
     <div id="fullscreen-viewer" class="hidden">
         <span class="close-btn">&times;</span>
         <img id="fullscreen-image" src="" alt="Fullscreen project image">
@@ -1121,6 +1142,384 @@
                 })();
             }
 
+            // --- PRINT / DOWNLOAD GENERATORS ---
+            const printModal = document.getElementById('print-modal');
+            const printModalTitle = document.getElementById('print-modal-title');
+            const printPreviewScroll = document.getElementById('print-preview-scroll');
+            const printPreviewWrap = document.getElementById('print-preview-wrap');
+            const printLoading = document.getElementById('print-loading');
+            const printModalClose = document.getElementById('print-modal-close');
+            const downloadHtmlBtn = document.getElementById('download-html-btn');
+            const printDocBtn = document.getElementById('print-doc-btn');
+            let currentPrint = { html: '', filename: '', kind: '', pw: 0, ph: 0 };
+            let printIframe = null;
+
+            // A4 at 96dpi: portrait 210×297mm, landscape 297×210mm
+            const A4_PORTRAIT = { w: 794, h: 1123 };
+            const A4_LANDSCAPE = { w: 1123, h: 794 };
+
+            function fitPrintPreview() {
+                if (!printIframe || !currentPrint.pw) return;
+                const availW = printPreviewScroll.clientWidth - 32;
+                const scale = Math.min(1, availW / currentPrint.pw);
+                printPreviewWrap.style.width = Math.round(currentPrint.pw * scale) + 'px';
+                printPreviewWrap.style.height = Math.round(currentPrint.ph * scale) + 'px';
+                printIframe.style.transform = `scale(${scale})`;
+            }
+
+            function esc(s) {
+                return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            }
+            function langText(el) {
+                return (el.dataset && el.dataset.langEn) || el.textContent;
+            }
+            async function fetchDataUri(path) {
+                const res = await fetch(path);
+                const blob = await res.blob();
+                return await new Promise((resolve, reject) => {
+                    const fr = new FileReader();
+                    fr.onload = () => resolve(fr.result);
+                    fr.onerror = reject;
+                    fr.readAsDataURL(blob);
+                });
+            }
+
+            const CERTIFICATES = [
+                { title: 'NVIDIA Jetson AI Specialist', img: 'assets/img/certificate/jetson_ai_specialist.png' },
+                { title: 'NVIDIA Getting Started with AI on Jetson Nano', img: 'assets/img/certificate/getting_started.png' },
+                { title: 'Google Cloud: Big Data and Machine Learning Fundamentals', img: 'assets/img/certificate/big_data.png' },
+            ];
+
+            async function buildCertificatesHTML() {
+                const pages = await Promise.all(CERTIFICATES.map(async c => {
+                    let img = c.img;
+                    try { img = await fetchDataUri(c.img); } catch (e) {}
+                    return `<div class="page">
+    <h2>${esc(c.title)}</h2>
+    <div class="img-container">
+        <img src="${img}" alt="${esc(c.title)}">
+    </div>
+</div>`;
+                }));
+                return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ahmad Arif Sultoni - Certificates</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #f3f4f6; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        .page { width: 297mm; height: 210mm; margin: 0 auto; padding: 15mm; page-break-after: always; display: flex; flex-direction: column; justify-content: center; align-items: center; background: #fff; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .page:last-child { page-break-after: avoid; }
+        h2 { font-size: 16pt; color: #111827; margin-bottom: 10mm; text-align: center; font-weight: 600; }
+        .img-container { width: 100%; height: 150mm; display: flex; justify-content: center; align-items: center; }
+        img { max-width: 100%; max-height: 100%; object-fit: contain; border: 1px solid #d1d5db; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); border-radius: 6px; }
+        @page { size: A4 landscape; margin: 0; }
+        @media print { body { background: #fff; } .page { width: 297mm; height: 210mm; box-shadow: none; margin: 0; padding: 15mm; } }
+    </style>
+</head>
+<body>
+${pages.join('\n')}`;
+            }
+
+            function collectPortfolioData() {
+                const skills = [...new Set([...document.querySelectorAll('#skills .skill-tag')].map(t => t.textContent.trim()))];
+                const experience = [...document.querySelectorAll('#experience .row')].map(row => {
+                    const dateSpan = row.querySelector('.exp-date span');
+                    const descEl = row.querySelector('.exp-desc');
+                    let desc = '';
+                    if (descEl) {
+                        const subs = [...descEl.querySelectorAll('p.font-semibold')];
+                        if (subs.length) {
+                            desc = subs.map(langText).join(' · ');
+                        } else {
+                            const li = descEl.querySelector('li');
+                            desc = langText(li || descEl);
+                        }
+                    }
+                    desc = String(desc).replace(/\s+/g, ' ').trim();
+                    if (desc.length > 240) desc = desc.slice(0, 237) + '…';
+                    return {
+                        date: dateSpan ? langText(dateSpan).trim() : '',
+                        role: langText(row.querySelector('.exp-role')),
+                        company: (row.querySelector('.exp-company') || {}).textContent || '',
+                        desc,
+                    };
+                });
+                const projects = [...document.querySelectorAll('.project-row')].map(row => ({
+                    title: row.dataset.titleEn || '',
+                    desc: row.dataset.descEn || '',
+                    tech: (row.dataset.tech || '').split(',').map(t => t.trim()).filter(Boolean).slice(0, 4),
+                    img: (row.dataset.images || '').split(',')[0] || '',
+                }));
+                return { skills, experience, projects };
+            }
+
+            async function buildPortfolioHTML() {
+                const data = collectPortfolioData();
+                const projects = await Promise.all(data.projects.map(async p => {
+                    let img = '';
+                    if (p.img) { try { img = await fetchDataUri(p.img); } catch (e) {} }
+                    const techTags = p.tech.map(t => `<span>${esc(t)}</span>`).join('');
+                    return `<div class="project-card">
+            <img src="${img}" alt="${esc(p.title)}">
+            <div class="p-content">
+                <div>
+                    <div class="p-title">${esc(p.title)}</div>
+                    <div class="p-desc">${esc(p.desc.length > 160 ? p.desc.slice(0, 157) + '…' : p.desc)}</div>
+                </div>
+                <div class="p-tech">${techTags}</div>
+            </div>
+        </div>`;
+                }));
+                const skillTags = data.skills.map(s => `<span class="skill-tag">${esc(s)}</span>`).join('\n        ');
+                const expItems = data.experience.map(e => `<div class="exp-item">
+        <div class="title">${esc(e.role)}</div>
+        <div class="company">${esc(e.company)}</div>
+        <div class="date">${esc(e.date)}</div>
+        <div class="desc">${esc(e.desc)}</div>
+    </div>`).join('\n    ');
+                const perPage = 8;
+                const totalPages = Math.ceil(projects.length / perPage);
+                const projectPages = [];
+                for (let i = 0; i < projects.length; i += perPage) {
+                    const chunk = projects.slice(i, i + perPage);
+                    const pageNum = Math.floor(i / perPage) + 1;
+                    projectPages.push(`<div class="page">
+    <div class="section-title">Project Portfolio (${pageNum}/${totalPages})</div>
+    <div class="project-grid">
+        ${chunk.join('\n        ')}
+    </div>
+</div>`);
+                }
+                return `<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ahmad Arif Sultoni - AI Engineer Portfolio</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; color: #1f2937; line-height: 1.4; font-size: 8.5pt; background: #fff; }
+        .page { width: 210mm; min-height: 297mm; margin: 0 auto; padding: 15mm; page-break-after: always; position: relative; }
+        .page:last-child { page-break-after: avoid; }
+        @page { size: A4; margin: 0; }
+        .header { text-align: center; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1.5px solid #111827; }
+        .header h1 { font-size: 20pt; font-weight: 700; color: #111827; letter-spacing: -0.5px; }
+        .header .role { font-size: 10pt; color: #4b5563; margin-top: 1px; font-weight: 500; }
+        .header .tagline { font-size: 8pt; color: #6b7280; margin-top: 3px; max-width: 500px; margin-left: auto; margin-right: auto; }
+        .contact-row { display: flex; justify-content: center; gap: 15px; margin-top: 6px; font-size: 8pt; color: #374151; flex-wrap: wrap; }
+        .contact-row span { white-space: nowrap; }
+        .stats { display: flex; justify-content: center; gap: 20px; margin: 10px 0; }
+        .stat { text-align: center; padding: 6px 12px; border: 1px solid #d1d5db; border-radius: 4px; min-width: 80px; }
+        .stat .num { font-size: 14pt; font-weight: 700; color: #111827; line-height: 1.2; }
+        .stat .label { font-size: 7pt; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; }
+        .section-title { font-size: 11pt; font-weight: 700; color: #111827; border-bottom: 1.5px solid #d1d5db; padding-bottom: 3px; margin-bottom: 10px; margin-top: 14px; }
+        .skills-grid { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+        .skill-tag { background: #f3f4f6; border: 1px solid #d1d5db; color: #374151; padding: 2px 8px; border-radius: 10px; font-size: 7.5pt; font-weight: 500; }
+        .exp-item { margin-bottom: 8px; padding-left: 10px; border-left: 2px solid #9ca3af; }
+        .exp-item .title { font-size: 9pt; font-weight: 700; color: #111827; }
+        .exp-item .company { font-size: 8.5pt; color: #4b5563; font-weight: 500; }
+        .exp-item .date { font-size: 7.5pt; color: #6b7280; }
+        .exp-item .desc { font-size: 8pt; color: #374151; margin-top: 1px; }
+        .project-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .project-card { border: 1px solid #d1d5db; border-radius: 6px; padding: 8px 10px; display: flex; gap: 10px; break-inside: avoid; background: #fff; }
+        .project-card img { width: 70px; height: 70px; object-fit: cover; border-radius: 4px; border: 1px solid #e5e7eb; flex-shrink: 0; }
+        .project-card .p-content { display: flex; flex-direction: column; justify-content: space-between; flex-grow: 1; }
+        .project-card .p-title { font-size: 8.5pt; font-weight: 700; color: #111827; margin-bottom: 2px; }
+        .project-card .p-desc { font-size: 7.5pt; color: #4b5563; margin-bottom: 4px; line-height: 1.3; }
+        .project-card .p-tech { display: flex; flex-wrap: wrap; gap: 3px; }
+        .project-card .p-tech span { background: #e5e7eb; color: #374151; padding: 1px 5px; border-radius: 6px; font-size: 6.5pt; font-weight: 500; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .edu-item { margin-bottom: 6px; }
+        .edu-item .degree { font-size: 9pt; font-weight: 700; color: #111827; }
+        .edu-item .school { font-size: 8pt; color: #4b5563; }
+        .edu-item .detail { font-size: 7.5pt; color: #6b7280; }
+        .edu-item ul { list-style: disc; padding-left: 14px; font-size: 7.5pt; color: #374151; }
+        .cert-item { margin-bottom: 6px; }
+        .cert-item .cert-name { font-size: 8.5pt; font-weight: 600; color: #111827; }
+        .cert-item .cert-issuer { font-size: 7.5pt; color: #6b7280; }
+        @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } .page { margin: 0; padding: 15mm 15mm; } }
+    </style>
+</head>
+<body>
+
+<div class="page">
+    <div class="header">
+        <h1>Ahmad Arif Sultoni</h1>
+        <div class="role">Artificial Intelligence Engineer & Computer Vision Specialist</div>
+        <div class="tagline">Bridging cutting-edge research with real-world implementation, delivering robust AI solutions for challenging industrial environments.</div>
+        <div class="contact-row">
+            <span>ahmadarifsultoni7@gmail.com</span>
+            <span>github.com/arifsoul</span>
+            <span>linkedin.com/in/ahmad-arif-123210</span>
+            <span>Jakarta, Indonesia</span>
+        </div>
+    </div>
+
+    <div class="stats">
+        <div class="stat"><div class="num">4+</div><div class="label">Years Experience</div></div>
+        <div class="stat"><div class="num">15+</div><div class="label">Projects Completed</div></div>
+        <div class="stat"><div class="num">3</div><div class="label">Certifications</div></div>
+    </div>
+
+    <div class="section-title">Tech Stack</div>
+    <div class="skills-grid">
+        ${skillTags}
+    </div>
+
+    <div class="section-title">Career Journey</div>
+    ${expItems}
+</div>
+
+${projectPages.join('\n')}
+
+<div class="page">
+    <div class="section-title">Education & Certifications</div>
+    <div class="two-col">
+        <div>
+            <div class="edu-item">
+                <div class="degree">Mechatronics Engineering (Bachelor's)</div>
+                <div class="school">Universitas Negeri Yogyakarta</div>
+                <div class="detail">Graduated 2022 · GPA: 3.52</div>
+                <h4 style="font-size:9pt; margin-top:8px; color:#111827; font-weight:600;">Robotics Team Achievements:</h4>
+                <ul>
+                    <li>1st Place National Level - KRI (2021)</li>
+                    <li>2nd Place Regional Level (2019)</li>
+                </ul>
+            </div>
+        </div>
+        <div>
+            <div class="cert-item" style="margin-bottom:12px;">
+                <div class="cert-name">Nvidia: Jetson AI Specialist</div>
+                <div class="cert-issuer">NVIDIA Deep Learning Institute</div>
+            </div>
+            <div class="cert-item" style="margin-bottom:12px;">
+                <div class="cert-name">Nvidia: Getting Started With AI on Jetson Nano</div>
+                <div class="cert-issuer">NVIDIA Deep Learning Institute</div>
+            </div>
+            <div class="cert-item">
+                <div class="cert-name">Google Cloud: Big Data and Machine Learning Fundamentals</div>
+                <div class="cert-issuer">Google Cloud Training</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-title" style="margin-top:20px;">Project Summary by Domain</div>
+    <table style="width:100%; border-collapse:collapse; font-size:8pt;">
+        <thead>
+            <tr style="border-bottom:1.5px solid #d1d5db;">
+                <th style="text-align:left; padding:5px 6px; font-weight:700; color:#111827;">Domain</th>
+                <th style="text-align:left; padding:5px 6px; font-weight:700; color:#111827;">Projects</th>
+                <th style="text-align:left; padding:5px 6px; font-weight:700; color:#111827;">Key Technologies</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr style="border-bottom:1px solid #e5e7eb;">
+                <td style="padding:5px 6px; font-weight:600;">Mining & Geology</td>
+                <td style="padding:5px 6px;">AI Core Analysis (ANTAM & PTFI), GeoAI Satellite, Grain Minerals, KMZ Converter</td>
+                <td style="padding:5px 6px;">PyTorch, Detectron2, YOLOv8-seg, GeoPandas</td>
+            </tr>
+            <tr style="border-bottom:1px solid #e5e7eb;">
+                <td style="padding:5px 6px; font-weight:600;">Object Detection & Tracking</td>
+                <td style="padding:5px 6px;">ALPR, CCTV Tracker, Ball Detection, Vehicle Counting, Vehicle Tracking</td>
+                <td style="padding:5px 6px;">YOLO, OpenCV, Ultralytics, Kalman Filter</td>
+            </tr>
+            <tr style="border-bottom:1px solid #e5e7eb;">
+                <td style="padding:5px 6px; font-weight:600;">NLP & Conversational AI</td>
+                <td style="padding:5px 6px;">DataBot (Text-to-SQL), Chatbot with RAG</td>
+                <td style="padding:5px 6px;">LangGraph, RAG, ChromaDB, FastAPI, LLM</td>
+            </tr>
+            <tr style="border-bottom:1px solid #e5e7eb;">
+                <td style="padding:5px 6px; font-weight:600;">Generative AI & Media</td>
+                <td style="padding:5px 6px;">AI Avatar Generator, Frontend AI Generator</td>
+                <td style="padding:5px 6px;">Wav2Lip, LLM, ReactJS, OpenAI API</td>
+            </tr>
+            <tr>
+                <td style="padding:5px 6px; font-weight:600;">Utilities & Automation</td>
+                <td style="padding:5px 6px;">Ticket Hunter, Marketplace Scraper, Learning Media</td>
+                <td style="padding:5px 6px;">Selenium, Streamlit, TensorFlow OD API</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div style="text-align:center; margin-top:35px; color:#9ca3af; font-size:7.5pt;">
+        <p>&copy; 2026 Ahmad Arif Sultoni · Generated from arifsoul.github.io</p>
+    </div>
+</div>
+
+</html>`;
+            }
+
+            function openPrintModal() {
+                printModal.classList.remove('hidden');
+                document.documentElement.style.overflow = 'hidden';
+            }
+            function closePrintModal() {
+                printModal.classList.add('hidden');
+                document.documentElement.style.overflow = '';
+                printPreviewWrap.classList.add('hidden');
+                if (printIframe) printIframe.srcdoc = '';
+            }
+            function ensurePrintIframe() {
+                if (printIframe) return printIframe;
+                printIframe = document.createElement('iframe');
+                printIframe.style.cssText = 'position:absolute; top:0; left:0; border:0; background:#fff; transform-origin: top left;';
+                printPreviewWrap.appendChild(printIframe);
+                return printIframe;
+            }
+            async function showPrintPreview(kind) {
+                openPrintModal();
+                printPreviewWrap.classList.add('hidden');
+                printLoading.classList.remove('hidden');
+                downloadHtmlBtn.disabled = true;
+                printDocBtn.disabled = true;
+                try {
+                    const isCert = kind === 'cert';
+                    printModalTitle.textContent = isCert
+                        ? (document.documentElement.lang === 'id' ? 'Preview Sertifikat' : 'Certificates Preview')
+                        : (document.documentElement.lang === 'id' ? 'Preview Portfolio Proyek' : 'Portfolio Projects Preview');
+                    currentPrint.html = isCert ? await buildCertificatesHTML() : await buildPortfolioHTML();
+                    currentPrint.filename = isCert ? 'Ahmad_Arif_Sultoni_Certificates.html' : 'Ahmad_Arif_Sultoni_Portfolio_Projects.html';
+                    currentPrint.kind = kind;
+                    const a4 = isCert ? A4_LANDSCAPE : A4_PORTRAIT;
+                    currentPrint.pw = a4.w; currentPrint.ph = a4.h;
+                    const iframe = ensurePrintIframe();
+                    iframe.style.width = a4.w + 'px';
+                    iframe.style.height = a4.h + 'px';
+                    iframe.srcdoc = currentPrint.html;
+                    printPreviewWrap.classList.remove('hidden');
+                    fitPrintPreview();
+                } catch (err) {
+                    printModalTitle.textContent = 'Error building preview';
+                    console.error(err);
+                } finally {
+                    printLoading.classList.add('hidden');
+                    downloadHtmlBtn.disabled = false;
+                    printDocBtn.disabled = false;
+                }
+            }
+            function downloadCurrentHtml() {
+                if (!currentPrint.html) return;
+                const blob = new Blob([currentPrint.html], { type: 'text/html' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob);
+                a.download = currentPrint.filename;
+                a.click();
+                URL.revokeObjectURL(a.href);
+            }
+            function printCurrentHtml() {
+                if (!currentPrint.html) return;
+                const w = window.open('', '_blank', 'width=900,height=700');
+                if (!w) return;
+                w.document.write(currentPrint.html);
+                w.document.close();
+                w.focus();
+                setTimeout(() => w.print(), 400);
+            }
+
             function init() {
                 applyTheme(localStorage.getItem('theme') || getSystemTheme());
                 handleScroll();
@@ -1146,7 +1545,20 @@
                 });
                 modalCloseBtn.addEventListener('click', closeModal);
                 modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
-                document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !modal.classList.contains('hidden')) closeModal(); });
+                document.getElementById('dl-cert-btn').addEventListener('click', () => showPrintPreview('cert'));
+                document.getElementById('dl-portfolio-btn').addEventListener('click', () => showPrintPreview('portfolio'));
+                printModalClose.addEventListener('click', closePrintModal);
+                printModal.addEventListener('click', (e) => { if (e.target === printModal) closePrintModal(); });
+                downloadHtmlBtn.addEventListener('click', downloadCurrentHtml);
+                printDocBtn.addEventListener('click', printCurrentHtml);
+                window.addEventListener('resize', () => {
+                    if (!printModal.classList.contains('hidden')) fitPrintPreview();
+                });
+                document.addEventListener('keydown', (e) => {
+                    if (e.key !== 'Escape') return;
+                    if (!printModal.classList.contains('hidden')) closePrintModal();
+                    else if (!modal.classList.contains('hidden')) closeModal();
+                });
             }
 
             init();
