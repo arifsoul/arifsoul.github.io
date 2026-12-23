@@ -188,7 +188,11 @@
         }
         .skill-group:last-child { border-bottom: 1px solid var(--line); }
         .skill-cat { font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; color: var(--faint); }
-        .skill-items { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .badge-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+        .badge-row img { height: 28px; width: auto; display: block; }
+        /* Dark mode: reverse badges to white bg / black glyphs */
+        #skills .badge-row img { filter: invert(1) hue-rotate(180deg); }
+        .light #skills .badge-row img { filter: none; }
         .skill-tag {
             font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem;
             border: 1px solid var(--line-strong); padding: 0.3rem 0.7rem;
@@ -542,33 +546,95 @@
             <div class="py-4">
 
                 <div class="skill-group">
-                    <div class="skill-cat">// Programming &amp; Frameworks</div>
-                    <div class="skill-items">
-                        <span class="skill-tag">Python</span><span class="skill-tag">TensorFlow</span><span class="skill-tag">PyTorch</span><span class="skill-tag">OpenCV</span><span class="skill-tag">Scikit-learn</span><span class="skill-tag">gRPC</span><span class="skill-tag">FastAPI</span><span class="skill-tag">Flask</span><span class="skill-tag">Node.js</span><span class="skill-tag">ReactJS</span><span class="skill-tag">Streamlit</span>
+                    <div class="skill-cat" data-lang-id="// Languages & Frameworks" data-lang-en="// Languages & Frameworks">// Languages &amp; Frameworks</div>
+                    <div class="badge-row">
+                        <img src="https://img.shields.io/badge/Python-111111?style=for-the-badge&logo=python&logoColor=white" alt="Python" loading="lazy">
+                        <img src="https://img.shields.io/badge/JavaScript-111111?style=for-the-badge&logo=javascript&logoColor=white" alt="JavaScript" loading="lazy">
+                        <img src="https://img.shields.io/badge/PostgreSQL-111111?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" loading="lazy">
+                        <img src="https://img.shields.io/badge/FastAPI-111111?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI" loading="lazy">
+                        <img src="https://img.shields.io/badge/Flask-111111?style=for-the-badge&logo=flask&logoColor=white" alt="Flask" loading="lazy">
+                        <img src="assets/badges/grpc.svg" alt="gRPC" loading="lazy">
+                        <img src="https://img.shields.io/badge/Node.js-111111?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js" loading="lazy">
+                        <img src="https://img.shields.io/badge/ReactJS-111111?style=for-the-badge&logo=react&logoColor=white" alt="ReactJS" loading="lazy">
+                        <img src="https://img.shields.io/badge/Streamlit-111111?style=for-the-badge&logo=streamlit&logoColor=white" alt="Streamlit" loading="lazy">
+                        <img src="https://img.shields.io/badge/Chart.js-111111?style=for-the-badge&logo=chartdotjs&logoColor=white" alt="Chart.js" loading="lazy">
+                        <img src="https://img.shields.io/badge/HTML5-111111?style=for-the-badge&logo=html5&logoColor=white" alt="HTML5" loading="lazy">
+                        <img src="https://img.shields.io/badge/CSS3-111111?style=for-the-badge&logo=css&logoColor=white" alt="CSS3" loading="lazy">
                     </div>
                 </div>
                 <div class="skill-group">
-                    <div class="skill-cat">// AI/ML &amp; Architectures</div>
-                    <div class="skill-items">
-                        <span class="skill-tag">Computer Vision</span><span class="skill-tag">Object Detection</span><span class="skill-tag">Image Segmentation</span><span class="skill-tag">OCR</span><span class="skill-tag">ViT DINOv3</span><span class="skill-tag">YOLO</span><span class="skill-tag">Detectron2</span><span class="skill-tag">Ultralytics</span><span class="skill-tag">Generative AI</span><span class="skill-tag">RAG</span><span class="skill-tag">LangChain</span><span class="skill-tag">LangGraph</span><span class="skill-tag">Langfuse</span><span class="skill-tag">Hugging Face</span>
+                    <div class="skill-cat" data-lang-id="// Deep Learning & Computer Vision" data-lang-en="// Deep Learning & Computer Vision">// Deep Learning &amp; Computer Vision</div>
+                    <div class="badge-row">
+                        <img src="https://img.shields.io/badge/PyTorch-111111?style=for-the-badge&logo=pytorch&logoColor=white" alt="PyTorch" loading="lazy">
+                        <img src="https://img.shields.io/badge/TensorFlow-111111?style=for-the-badge&logo=tensorflow&logoColor=white" alt="TensorFlow" loading="lazy">
+                        <img src="https://img.shields.io/badge/OpenCV-111111?style=for-the-badge&logo=opencv&logoColor=white" alt="OpenCV" loading="lazy">
+                        <img src="https://img.shields.io/badge/Scikit--learn-111111?style=for-the-badge&logo=scikitlearn&logoColor=white" alt="Scikit-learn" loading="lazy">
+                        <img src="https://img.shields.io/badge/YOLO-111111?style=for-the-badge&logo=yolo&logoColor=white" alt="YOLO" loading="lazy">
+                        <img src="https://img.shields.io/badge/Ultralytics-111111?style=for-the-badge&logo=ultralytics&logoColor=white" alt="Ultralytics" loading="lazy">
+                        <img src="https://img.shields.io/badge/Detectron2-111111?style=for-the-badge&logo=meta&logoColor=white" alt="Detectron2" loading="lazy">
+                        <img src="https://img.shields.io/badge/ViT%20DINOv3-111111?style=for-the-badge&logo=meta&logoColor=white" alt="ViT DINOv3" loading="lazy">
+                        <img src="https://img.shields.io/badge/Segment%20Anything%20%28SAM%29-111111?style=for-the-badge&logo=meta&logoColor=white" alt="Segment Anything (SAM)" loading="lazy">
+                        <img src="https://img.shields.io/badge/GeoPandas-111111?style=for-the-badge&logo=geopandas&logoColor=white" alt="GeoPandas" loading="lazy">
                     </div>
                 </div>
                 <div class="skill-group">
-                    <div class="skill-cat">// Cloud &amp; MLOps</div>
-                    <div class="skill-items">
-                        <span class="skill-tag">Microsoft Azure</span><span class="skill-tag">Google Cloud Platform</span><span class="skill-tag">Modal.com</span><span class="skill-tag">Docker</span><span class="skill-tag">MLflow</span><span class="skill-tag">MLOps</span><span class="skill-tag">Linux</span><span class="skill-tag">Google Colab</span><span class="skill-tag">Celery</span><span class="skill-tag">Redis</span>
+                    <div class="skill-cat" data-lang-id="// Generative AI & LLM Systems" data-lang-en="// Generative AI & LLM Systems">// Generative AI &amp; LLM Systems</div>
+                    <div class="badge-row">
+                        <img src="https://img.shields.io/badge/Hugging%20Face-111111?style=for-the-badge&logo=huggingface&logoColor=white" alt="Hugging Face" loading="lazy">
+                        <img src="https://img.shields.io/badge/LangChain-111111?style=for-the-badge&logo=langchain&logoColor=white" alt="LangChain" loading="lazy">
+                        <img src="https://img.shields.io/badge/LangGraph-111111?style=for-the-badge&logo=langgraph&logoColor=white" alt="LangGraph" loading="lazy">
+                        <img src="assets/badges/langfuse.svg" alt="Langfuse" loading="lazy">
+                        <img src="https://img.shields.io/badge/Ollama-111111?style=for-the-badge&logo=ollama&logoColor=white" alt="Ollama" loading="lazy">
+                        <img src="assets/badges/llamacpp.svg" alt="llama.cpp" loading="lazy">
+                        <img src="https://img.shields.io/badge/Qwen-111111?style=for-the-badge&logo=qwen&logoColor=white" alt="Qwen" loading="lazy">
+                        <img src="https://img.shields.io/badge/DeepSeek-111111?style=for-the-badge&logo=deepseek&logoColor=white" alt="DeepSeek" loading="lazy">
+                        <img src="assets/badges/gpt.svg" alt="GPT" loading="lazy">
+                        <img src="assets/badges/muse.svg" alt="Muse" loading="lazy">
+                        <img src="assets/badges/grok.svg" alt="Grok" loading="lazy">
+                        <img src="assets/badges/claude.svg" alt="Claude" loading="lazy">
+                        <img src="assets/badges/gemini.svg" alt="Gemini" loading="lazy">
+                        <img src="assets/badges/chromadb.svg" alt="ChromaDB" loading="lazy">
+                        <img src="https://img.shields.io/badge/FAISS-111111?style=for-the-badge&logo=meta&logoColor=white" alt="FAISS" loading="lazy">
                     </div>
                 </div>
                 <div class="skill-group">
-                    <div class="skill-cat">// Edge &amp; Hardware</div>
-                    <div class="skill-items">
-                        <span class="skill-tag">NVIDIA Jetson</span><span class="skill-tag">Orange Pi</span><span class="skill-tag">Raspberry Pi</span><span class="skill-tag">Edge AI Optimization</span><span class="skill-tag">Model Quantization</span>
+                    <div class="skill-cat" data-lang-id="// Cloud, MLOps & Data" data-lang-en="// Cloud, MLOps & Data">// Cloud, MLOps &amp; Data</div>
+                    <div class="badge-row">
+                        <img src="assets/badges/azure.svg" alt="Microsoft Azure" loading="lazy">
+                        <img src="https://img.shields.io/badge/Google%20Cloud-111111?style=for-the-badge&logo=googlecloud&logoColor=white" alt="Google Cloud" loading="lazy">
+                        <img src="https://img.shields.io/badge/Modal.com-111111?style=for-the-badge&logo=modal&logoColor=white" alt="Modal.com" loading="lazy">
+                        <img src="https://img.shields.io/badge/Docker-111111?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" loading="lazy">
+                        <img src="https://img.shields.io/badge/MLflow-111111?style=for-the-badge&logo=mlflow&logoColor=white" alt="MLflow" loading="lazy">
+                        <img src="https://img.shields.io/badge/Celery-111111?style=for-the-badge&logo=celery&logoColor=white" alt="Celery" loading="lazy">
+                        <img src="https://img.shields.io/badge/Redis-111111?style=for-the-badge&logo=redis&logoColor=white" alt="Redis" loading="lazy">
+                        <img src="https://img.shields.io/badge/Snowflake-111111?style=for-the-badge&logo=snowflake&logoColor=white" alt="Snowflake" loading="lazy">
+                        <img src="https://img.shields.io/badge/Supabase-111111?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" loading="lazy">
+                        <img src="https://img.shields.io/badge/Netlify-111111?style=for-the-badge&logo=netlify&logoColor=white" alt="Netlify" loading="lazy">
+                        <img src="https://img.shields.io/badge/Linux-111111?style=for-the-badge&logo=linux&logoColor=white" alt="Linux" loading="lazy">
+                        <img src="https://img.shields.io/badge/Google%20Colab-111111?style=for-the-badge&logo=googlecolab&logoColor=white" alt="Google Colab" loading="lazy">
                     </div>
                 </div>
                 <div class="skill-group">
-                    <div class="skill-cat">// Data &amp; Tools</div>
-                    <div class="skill-items">
-                        <span class="skill-tag">SQL</span><span class="skill-tag">Snowflake</span><span class="skill-tag">ChromaDB</span><span class="skill-tag">FAISS</span><span class="skill-tag">Ollama</span><span class="skill-tag">HTML</span><span class="skill-tag">CSS</span>
+                    <div class="skill-cat" data-lang-id="// Edge AI & Embedded Hardware" data-lang-en="// Edge AI & Embedded Hardware">// Edge AI &amp; Embedded Hardware</div>
+                    <div class="badge-row">
+                        <img src="https://img.shields.io/badge/NVIDIA%20Jetson-111111?style=for-the-badge&logo=nvidia&logoColor=white" alt="NVIDIA Jetson" loading="lazy">
+                        <img src="https://img.shields.io/badge/Raspberry%20Pi-111111?style=for-the-badge&logo=raspberrypi&logoColor=white" alt="Raspberry Pi" loading="lazy">
+                        <img src="assets/badges/orangepi.svg" alt="Orange Pi" loading="lazy">
+                        <img src="assets/badges/arduino.svg" alt="Arduino" loading="lazy">
+                        <img src="assets/badges/esp32.svg" alt="ESP32" loading="lazy">
+                        <img src="assets/badges/stm32.svg" alt="STM32" loading="lazy">
+                    </div>
+                </div>
+                <div class="skill-group">
+                    <div class="skill-cat" data-lang-id="// Harness & Agentic AI" data-lang-en="// Harness & Agentic AI">// Harness &amp; Agentic AI</div>
+                    <div class="badge-row">
+                        <img src="assets/badges/vscode.svg" alt="VS Code" loading="lazy">
+                        <img src="assets/badges/claudecode.svg" alt="Claude Code" loading="lazy">
+                        <img src="assets/badges/antigravity.svg" alt="Antigravity" loading="lazy">
+                        <img src="assets/badges/devin.svg" alt="Devin" loading="lazy">
+                        <img src="assets/badges/copilot.svg" alt="Copilot" loading="lazy">
+                        <img src="assets/badges/opencode.svg" alt="OpenCode" loading="lazy">
+                        <img src="assets/badges/hermesagent.svg" alt="Hermes Agent" loading="lazy">
                     </div>
                 </div>
             </div>
@@ -1224,7 +1290,7 @@ ${pages.join('\n')}`;
             }
 
             function collectPortfolioData() {
-                const skills = [...new Set([...document.querySelectorAll('#skills .skill-tag')].map(t => t.textContent.trim()))];
+                const skills = [...new Set([...document.querySelectorAll('#skills .badge-row img[alt]')].map(i => i.alt.trim()).filter(Boolean))];
                 const experience = [...document.querySelectorAll('#experience .row')].map(row => {
                     const dateSpan = row.querySelector('.exp-date span');
                     const descEl = row.querySelector('.exp-desc');
